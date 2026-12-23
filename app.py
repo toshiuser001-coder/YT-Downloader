@@ -1,4 +1,5 @@
 import os
+import shutil
 import tempfile
 from flask import Flask, render_template, request, send_file, after_this_request
 import yt_dlp
@@ -18,10 +19,6 @@ def download():
     temp_dir = tempfile.mkdtemp()
     output_template = os.path.join(temp_dir, '%(title)s.%(ext)s')
 
-    cookie_path = '/etc/secrets/cookies.txt'
-    if not os.path.exists(cookie_path):
-        cookie_path = 'cookies.txt'
-
     ydl_opts = {
         'format': 'bestaudio/best',
         'outtmpl': output_template,
@@ -33,8 +30,15 @@ def download():
         'noplaylist': True,
     }
 
-    if os.path.exists(cookie_path):
-        ydl_opts['cookiefile'] = cookie_path
+    # Read-only ဖြစ်နေတဲ့ cookies.txt ကို ရေးလို့ရတဲ့ temp_dir ထဲ ကူးယူခြင်း
+    source_cookie = '/etc/secrets/cookies.txt'
+    if not os.path.exists(source_cookie):
+        source_cookie = 'cookies.txt'
+
+    if os.path.exists(source_cookie):
+        writable_cookie = os.path.join(temp_dir, 'cookies.txt')
+        shutil.copy(source_cookie, writable_cookie)
+        ydl_opts['cookiefile'] = writable_cookie
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -45,10 +49,7 @@ def download():
         @after_this_request
         def remove_file(response):
             try:
-                if os.path.exists(mp3_filename):
-                    os.remove(mp3_filename)
-                if os.path.exists(temp_dir):
-                    os.rmdir(temp_dir)
+                shutil.rmtree(temp_dir, ignore_errors=True)
             except Exception as e:
                 print(f"Error cleaning up: {e}")
             return response
@@ -60,6 +61,7 @@ def download():
         )
 
     except Exception as e:
+        shutil.rmtree(temp_dir, ignore_errors=True)
         return f"အမှားအယွင်းဖြစ်ပွားပါသည်: {str(e)}", 500
 
 if __name__ == '__main__':
