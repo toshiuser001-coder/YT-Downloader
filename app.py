@@ -18,10 +18,9 @@ def download():
     temp_dir = tempfile.mkdtemp()
     output_template = os.path.join(temp_dir, '%(title)s.%(ext)s')
 
-    # --- Cookies ဖိုင်ကို ရှာဖွေသည့် အပိုင်း ---
-    cookie_path = '/etc/secrets/cookies.txt'  # Render Secret File နေရာ
+    cookie_path = '/etc/secrets/cookies.txt'
     if not os.path.exists(cookie_path):
-        cookie_path = 'cookies.txt'           # ကွန်ပျူတာ (Local) မှာ စမ်းသုံးရန်
+        cookie_path = 'cookies.txt'
 
     ydl_opts = {
         'format': 'bestaudio/best',
@@ -32,13 +31,10 @@ def download():
             'preferredquality': '192',
         }],
         'noplaylist': True,
-       ,
     }
 
-    # cookies.txt ဖိုင်ရှိနေပါက yt-dlp ထဲသို့ ထည့်သွင်းခြင်း
     if os.path.exists(cookie_path):
         ydl_opts['cookiefile'] = cookie_path
-    # ---------------------------------------
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
