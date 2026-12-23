@@ -32,7 +32,7 @@ def download():
             'preferredquality': '192',
         }],
         'noplaylist': True,
-        'extractor_args': {'youtube': {'player_client': ['android', 'web']}},
+        ,
     }
 
     # cookies.txt ဖိုင်ရှိနေပါက yt-dlp ထဲသို့ ထည့်သွင်းခြင်း
