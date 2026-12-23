@@ -32,7 +32,7 @@ def download():
             'preferredquality': '192',
         }],
         'noplaylist': True,
-        ,
+       ,
     }
 
     # cookies.txt ဖိုင်ရှိနေပါက yt-dlp ထဲသို့ ထည့်သွင်းခြင်း
