@@ -11,15 +11,17 @@ def index():
 
 @app.route('/download', methods=['POST'])
 def download():
-  
     url = request.form.get('url', '').strip()
     if not url or ('youtube.com' not in url and 'youtu.be' not in url):
         return "ကျေးဇူးပြု၍ မှန်ကန်သော YouTube Link ကိုသာ ထည့်ပေးပါ။", 400
-   
 
-    # ယာယီဖိုင်သိမ်းရန် folder ဖန်တီးခြင်း
     temp_dir = tempfile.mkdtemp()
     output_template = os.path.join(temp_dir, '%(title)s.%(ext)s')
+
+    # --- Cookies ဖိုင်ကို ရှာဖွေသည့် အပိုင်း ---
+    cookie_path = '/etc/secrets/cookies.txt'  # Render Secret File နေရာ
+    if not os.path.exists(cookie_path):
+        cookie_path = 'cookies.txt'           # ကွန်ပျူတာ (Local) မှာ စမ်းသုံးရန်
 
     ydl_opts = {
         'format': 'bestaudio/best',
@@ -30,7 +32,13 @@ def download():
             'preferredquality': '192',
         }],
         'noplaylist': True,
+        'extractor_args': {'youtube': {'player_client': ['android', 'web']}},
     }
+
+    # cookies.txt ဖိုင်ရှိနေပါက yt-dlp ထဲသို့ ထည့်သွင်းခြင်း
+    if os.path.exists(cookie_path):
+        ydl_opts['cookiefile'] = cookie_path
+    # ---------------------------------------
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -59,4 +67,4 @@ def download():
         return f"အမှားအယွင်းဖြစ်ပွားပါသည်: {str(e)}", 500
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(host='0.0.0.0', port=5000, debug=True)
