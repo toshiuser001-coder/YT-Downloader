@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube to MP3 Downloader</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url("{{ url_for('static', filename='bg.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .logo {
+            width: 90px;
+            height: auto;
+            margin-bottom: 10px;
+            border-radius: 10px;
+        }
+        h2 {
+            color: #222;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        input[type="url"] {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        /* Button နှစ်ခုကို ဘေးချင်းယှဉ်ထားရန် */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        button {
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            color: white;
+        }
+        .btn-paste {
+            background-color: #343a40;
+        }
+        .btn-paste:hover {
+            background-color: #1d2124;
+        }
+        .btn-download {
+            background-color: #ff0000;
+        }
+        .btn-download:hover {
+            background-color: #cc0000;
+        }
+        #status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+        
+        <h2>YouTube to MP3 Downloader</h2>
+        <form action="/download" method="POST" onsubmit="showStatus()">
+            <input type="url" id="urlInput" name="url" placeholder="YouTube Link ကို ဒီမှာထည့်ပါ..." required>
+            
+            <div class="button-group">
+                <button type="button" class="btn-paste" onclick="pasteFromClipboard()">Paste</button>
+                <button type="submit" class="btn-download">MP3 ဒေါင်းလုဒ်လုပ်မည်</button>
+            </div>
+        </form>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        async function pasteFromClipboard() {
+            const statusEl = document.getElementById('status');
+            const inputEl = document.getElementById('urlInput');
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    inputEl.value = text.trim();
+                    statusEl.innerText = "Link ကို Paste လုပ်ပြီးပါပြီ။";
+                } else {
+                    statusEl.innerText = "Clipboard ထဲတွင် စာသားမရှိပါ။";
+                }
+            } catch (err) {
+                statusEl.innerText = "Clipboard ဖတ်ခွင့်မရပါ။ ကျေးဇူးပြု၍ ကိုယ်တိုင် Paste (Ctrl+V) လုပ်ပေးပါ။";
+            }
+        }
+
+        function showStatus() {
+            document.getElementById('status').innerText = "ပြောင်းလဲနေပါသည်... ခဏစောင့်ပေးပါ။";
+        }
+    </script>
+</body>
+</html>
