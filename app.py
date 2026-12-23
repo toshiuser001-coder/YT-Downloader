@@ -20,7 +20,7 @@ def download():
     output_template = os.path.join(temp_dir, '%(title)s.%(ext)s')
 
     ydl_opts = {
-        'format': 'bestaudio/best',
+        'format': 'bestaudio*/best',
         'outtmpl': output_template,
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
